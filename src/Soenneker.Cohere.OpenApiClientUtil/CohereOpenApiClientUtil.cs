@@ -21,13 +21,14 @@ public sealed class CohereOpenApiClientUtil : ICohereOpenApiClientUtil
 
     public CohereOpenApiClientUtil(ICohereOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<CohereOpenApiClient>(async token =>
+        _client = new AsyncSingleton<CohereOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((ICohereOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Cohere:ApiKey");
-            string authHeaderName = configuration["Cohere:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Cohere:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Cohere:ApiKey");
+            string authHeaderName = config["Cohere:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Cohere:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(
