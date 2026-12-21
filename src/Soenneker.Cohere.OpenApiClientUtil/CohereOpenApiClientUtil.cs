@@ -28,8 +28,8 @@ public sealed class CohereOpenApiClientUtil : ICohereOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Cohere:ApiKey");
             string authHeaderName = config["Cohere:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Cohere:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Cohere:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(
                 new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
